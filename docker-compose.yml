@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  # GUI Desktop with ROS 2 + RViz + Gazebo via noVNC
+  sim:
+    image: ghcr.io/tiryoh/ros2-desktop-vnc:humble
+    # If you're on Apple Silicon, Docker will choose arm64 image automatically.
+    # If you want to force: platform: linux/arm64/v8
+    container_name: ros2_sim_vnc
+    shm_size: "1gb"
+    environment:
+      - RESOLUTION=1600x900
+      - TZ=America/Denver
+    ports:
+      - "8080:8080"   # noVNC web access (http://localhost:8080)
+      - "5901:5901"   # VNC access (optional)
+    volumes:
+      - ./ros2_ws:/root/ros2_ws
+      - ./scripts:/root/scripts
+    working_dir: /root/ros2_ws
+    command: /bin/bash -lc "source /opt/ros/humble/setup.bash && bash"
+    tty: true
+
+  # Dev shell (non-GUI) for building, testing, running headless nodes
+  dev:
+    image: osrf/ros:humble-desktop
+    container_name: ros2_dev
+    shm_size: "1gb"
+    environment:
+      - TZ=America/Denver
+    volumes:
+      - ./ros2_ws:/root/ros2_ws
+      - ./scripts:/root/scripts
+    working_dir: /root/ros2_ws
+    command: /bin/bash -lc "source /opt/ros/humble/setup.bash && bash"
+    tty: true
